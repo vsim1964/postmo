@@ -1,0 +1,441 @@
+/* Встроенные стили из PHP файлов */
+
+/* Стили из header.php */
+.header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+  flex-direction: column;
+}
+
+.header-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0;
+}
+
+.site-title {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.header-link {
+  color: var(--text-color);
+  text-decoration: none;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0.5rem 1rem;
+  margin: 0.25rem;
+}
+
+.header-link:hover {
+  color: var(--accent-color);
+}
+
+.header-logo img {
+  height: auto;
+  width: 100px;
+}
+
+.alphabet-filter {
+  background: #f5f5f5;
+  padding: 0.5rem 0;
+  border-top: 1px solid #eee;
+}
+
+.alphabet {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alphabet-link {
+  text-decoration: none;
+  color: var(--text-color);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.alphabet-link:hover {
+  background: #e9ecef;
+  color: var(--accent-primary);
+}
+
+/* Стили из quotes.php */
+.quote-container {
+  padding: 1.5rem 1rem 0 0;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+}
+
+.quote-text {
+  font-size: 1rem;
+}
+
+.quote-source {
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.quote-source a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.quote-source a:hover {
+  text-decoration: underline;
+}
+
+/* Стили из sidebar.php */
+.sidebar {
+  width: 300px;
+  background: #f5f5f5;
+  padding: 1rem;
+  border-radius: 5px;
+}
+
+.btn {
+  font-size: 14px !important;
+}
+
+.sidebar-section {
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-section h3 {
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-form input {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+}
+
+.search-form button {
+  padding: 0.5rem 1rem;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.coauthors-list,
+.tags-cloud {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.coauthor-item,
+.tag-item {
+  padding: 0.5rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  text-decoration: none;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.coauthor-item:hover,
+.tag-item:hover {
+  background: #e0e0e0;
+}
+
+/* Стили из modal.php */
+.modal {
+  z-index: var(--modal-z-index, 1050);
+}
+
+.modal-backdrop {
+  z-index: calc(var(--modal-z-index, 1050) - 1);
+}
+
+/* Стили из footer.php */
+.site-footer {
+  background: #333;
+  color: #fff;
+  padding: 2rem 0;
+  margin-top: 2rem;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.footer-section {
+  flex: 1;
+  min-width: 200px;
+}
+
+.footer-section h5 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: #fff;
+}
+
+.footer-section p {
+  color: #ccc;
+  margin: 0.5rem 0;
+}
+
+.social-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.social-links a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.social-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-bottom {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #444;
+  text-align: center;
+  color: #ccc;
+}
+
+/* Стили из flash_message.php */
+.modal-message {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-message .alert {
+  min-width: 300px;
+  max-width: 500px;
+  margin: 0;
+  position: relative;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.3s ease-in-out;
+}
+
+.modal-message .btn-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.modal-message .btn-close:hover {
+  opacity: 1;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Стили из article_notifications.php */
+.article-notification {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 1060;
+}
+
+.article-notification .modal-content {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.article-notification .modal-header {
+  border-radius: 10px 10px 0 0;
+}
+
+.article-notification .modal-backdrop {
+  z-index: 1059;
+}
+
+/* Стили из index.php */
+.main-content {
+  padding: 2rem 0;
+  border-left: none !important;
+}
+
+.content-wrapper {
+  display: flex;
+  gap: 2rem;
+}
+
+.articles-list {
+  flex: 1;
+}
+
+.article-card {
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.article-image {
+  width: 100%;
+  overflow: hidden;
+}
+
+.article-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.article-content {
+  padding: 1.5rem;
+}
+
+.article-content h2 {
+  margin: 0 0 1rem;
+}
+
+.article-content h2 a {
+  color: #333;
+  text-decoration: none;
+}
+
+.article-content h2 a:hover {
+  color: #666;
+}
+
+.article-motto {
+  font-style: italic;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.article-coauthors,
+.article-tags {
+  color: #666;
+  margin: 0.5rem 0;
+}
+
+/* Стили из check_db.php */
+.check-db-body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+}
+
+.check-db-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.check-db-table th,
+.check-db-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.check-db-table th {
+  background-color: #f2f2f2;
+}
+
+figcaption {
+  text-align: center;
+  background: antiquewhite;
+  margin-top: -16px;
+  padding: 10px 0;
+  font-style: italic;
+}
+
+/* Стили для статьи */
+.article-content figcaption {
+  text-align: center;
+  background: antiquewhite ;
+  margin-top: -16px;
+  padding: 10px 0;
+  font-style: italic;
+}
+
+.ck-content .image>figcaption {
+    background-color: var(--ck-color-image-caption-background) !important;
+    caption-side: bottom;
+    color: var(--ck-color-image-caption-text);
+    display: table-caption;
+    font-size: .75em;
+    outline-offset: -1px;
+    padding: 0.6em;
+    word-break: break-word;
+    padding-top: 24px !important;
+}
+

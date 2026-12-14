@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /logs/
+Disallow: /private/
+Disallow: /temp/
+Disallow: /vendor/
+
+# Sitemap
+Sitemap: https://postmo.ru/sitemap.xml

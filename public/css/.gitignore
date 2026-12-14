@@ -1,0 +1,108 @@
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE и редакторы
+.idea/
+.vscode/
+*.swp
+*.swo
+.project
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# Зависимости
+node_modules/
+vendor/
+composer.lock
+package-lock.json
+yarn.lock
+
+# Среда разработки
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+
+# Логи и базы данных
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+
+# Скомпилированные файлы
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+*.pyc
+__pycache__/
+
+# Сборка и дистрибутивы
+/dist
+/build
+/out
+*.zip
+*.tar.gz
+*.rar
+
+# Кэш
+.cache/
+.npm/
+.yarn/
+
+# Тестовые покрытия
+/coverage
+*.lcov
+
+# Временные файлы
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Медиа и ресурсы
+*.mp4
+*.mov
+*.avi
+*.wmv
+*.flv
+*.webm
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+
+# Изображения
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+*.ico
+
+# Файлы конфигурации сервера
+.htaccess
+nginx.conf
+apache.conf
+*.conf
+
+# Другие
+*.pid
+*.seed
+*.pid.lock

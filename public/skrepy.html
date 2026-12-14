@@ -1,0 +1,227 @@
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-sans,'Anthropic Sans',sans-serif);color:var(--color-text-primary);line-height:1.5}
+
+/* ── Phase bar ── */
+.cycle-bar{display:flex;gap:2px;margin:0 0 1.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:4px}
+.phase{flex:1;min-width:90px;padding:8px 6px;border-radius:var(--border-radius-md);text-align:center;font-size:11px;cursor:pointer;border:1.5px solid transparent;transition:border-color .2s,transform .15s}
+.phase:hover{transform:translateY(-1px)}
+.phase.sel{border-color:var(--color-text-primary)}
+.phase .icon{font-size:18px;display:block;margin-bottom:2px}
+.phase .yr{font-size:10px;color:var(--color-text-tertiary);display:block}
+.phase.boom{background:#FCEBEB}
+.phase.build{background:#E6F1FB}
+.phase.rigid{background:#FAEEDA}
+.phase.press{background:#FAECE7}
+
+/* ── Grid (desktop) ── */
+.grid{display:grid;grid-template-columns:130px 1fr;gap:0;font-size:12px;overflow-x:auto}
+.row-label{padding:10px 8px;font-weight:500;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;min-height:56px;color:var(--color-text-secondary)}
+.cell{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);min-height:56px;display:flex;align-items:center;border-radius:0;font-size:12px;line-height:1.4}
+.cell .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:8px}
+.hdr{padding:10px 8px;font-weight:500;font-size:13px;border-bottom:1px solid var(--color-border-secondary);color:var(--color-text-primary)}
+
+/* ── Intensity colors ── */
+.s0{background:transparent}.s0 .dot{background:var(--color-border-tertiary)}
+.s1{background:#E6F1FB}.s1 .dot{background:#85B7EB}
+.s2{background:#EAF3DE}.s2 .dot{background:#97C459}
+.s3{background:#FAEEDA}.s3 .dot{background:#EF9F27}
+.s4{background:#FAECE7}.s4 .dot{background:#D85A30}
+.s5{background:#FCEBEB}.s5 .dot{background:#E24B4A}
+
+/* ── Legend ── */
+.legend{display:flex;gap:12px;margin:1rem 0 0;flex-wrap:wrap;font-size:11px;color:var(--color-text-secondary)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend .ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── Detail blocks ── */
+.period-title{font-size:14px;font-weight:500;margin:0 0 4px}
+.period-dates{font-size:12px;color:var(--color-text-secondary);margin:0 0 12px}
+.trans{margin:1.2rem 0 0;padding:10px 12px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:12px;line-height:1.5}
+.trans-label{font-weight:500;font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin:0 0 4px}
+.note{font-size:11px;color:var(--color-text-tertiary);margin-top:8px;font-style:italic}
+
+/* ── Mobile card layout ── */
+.card-list{display:none;flex-direction:column;gap:0}
+.card{border-bottom:0.5px solid var(--color-border-tertiary);padding:10px 0}
+.card-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card-label{font-weight:500;font-size:12px;color:var(--color-text-secondary)}
+.card-val{display:flex;align-items:center;font-size:12px;line-height:1.4;padding:4px 8px;border-radius:var(--border-radius-md,6px)}
+.card-val .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:8px}
+
+/* ══════════════════════════════════════
+   RESPONSIVE — smartphones
+   ══════════════════════════════════════ */
+@media(max-width:600px){
+  /* Phase bar: 2-column grid instead of horizontal row */
+  .cycle-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:1rem;overflow-x:visible;padding-bottom:0}
+  .phase{min-width:0;padding:10px 6px;font-size:11px;flex:none}
+  .phase .icon{font-size:18px}
+  .phase .yr{font-size:9px}
+  .phase:hover{transform:none}
+
+  /* Hide desktop grid, show cards */
+  .grid{display:none!important}
+  .card-list{display:flex}
+
+  /* Legend: 2-column for compactness */
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:10px}
+  .legend .ld{width:8px;height:8px}
+
+  /* Detail text */
+  .period-title{font-size:15px}
+  .trans{font-size:11px;padding:8px 10px}
+}
+
+@media(max-width:360px){
+  /* Very small screens: single column */
+  .cycle-bar{grid-template-columns:1fr}
+  .phase{padding:8px 10px;text-align:left;display:flex;align-items:center;gap:8px}
+  .phase .icon{font-size:16px;display:inline;margin-bottom:0}
+  .phase .yr{display:inline;margin-left:4px}
+}
+
+/* ── Dark mode ── */
+@media(prefers-color-scheme:dark){
+  .phase.boom{background:#501313}.phase.build{background:#042C53}.phase.rigid{background:#412402}.phase.press{background:#4A1B0C}
+  .s1{background:rgba(133,183,235,.08)}.s2{background:rgba(151,196,89,.08)}.s3{background:rgba(239,159,39,.08)}.s4{background:rgba(216,90,48,.08)}.s5{background:rgba(226,75,74,.08)}
+}
+</style>
+
+<div style="padding:.5rem 0">
+  <div class="cycle-bar" id="phases"></div>
+  <div id="detail"></div>
+  <div class="legend">
+    <span><span class="ld" style="background:var(--color-border-tertiary)"></span> отсутствует</span>
+    <span><span class="ld" style="background:#85B7EB"></span> зачаточная</span>
+    <span><span class="ld" style="background:#97C459"></span> работает</span>
+    <span><span class="ld" style="background:#EF9F27"></span> сильная</span>
+    <span><span class="ld" style="background:#D85A30"></span> тотальная</span>
+    <span><span class="ld" style="background:#E24B4A"></span> разрушена</span>
+  </div>
+</div>
+
+<script>
+const D=[
+{id:'kievrus',name:'Киевская Русь',dates:'IX–XIII вв.',type:'boom',icon:'💨',
+skrepy:[
+{label:'Источник легитимности',val:'Династия Рюриковичей, лествичное наследование',s:2},
+{label:'Экономическая',val:'Путь «из варяг в греки» — транзитная торговля',s:2},
+{label:'Силовая / карательная',val:'Княжеская дружина — локальная, не централизованная',s:1},
+{label:'Идеологическая / сакральная',val:'Православие (импорт из Византии, 988)',s:2},
+{label:'Фиксация населения',val:'Отсутствует — свободное перемещение',s:0},
+{label:'Контроль элиты',val:'Отсутствует — лествица порождает конкуренцию',s:0},
+{label:'Информационная',val:'Общий язык, Русская Правда, летописи',s:1},
+{label:'Внешняя скрепа',val:'Давление степи (печенеги, половцы) — недостаточное',s:1}
+],
+transition:'Распад XII в. — угасание торгового пути, размножение Рюриковичей, лествичный хаос. Монгольское нашествие 1237–1240 приходит на систему в состоянии максимальной энтропии.'},
+{id:'orda',name:'Ордынский период',dates:'сер. XIII – кон. XV в.',type:'build',icon:'🔗',
+skrepy:[
+{label:'Источник легитимности',val:'Ханский ярлык — единственный внешний арбитр',s:3},
+{label:'Экономическая',val:'Фискальная: сбор дани через Москву-посредника',s:3},
+{label:'Силовая / карательная',val:'Ордынские карательные экспедиции (внешняя сила)',s:3},
+{label:'Идеологическая / сакральная',val:'Церковь получает налоговый иммунитет от Орды',s:3},
+{label:'Фиксация населения',val:'Отсутствует формально, но фискальное давление',s:1},
+{label:'Контроль элиты',val:'Хан решает споры между князьями',s:3},
+{label:'Информационная',val:'Церковь как единственная общерусская сеть',s:2},
+{label:'Внешняя скрепа',val:'Орда — ключевая внешняя рамка системы',s:4}
+],
+transition:'Ослабление Орды (Великая замятня 1360-х), Литва как альтернативный аттрактор. Стояние на Угре 1480 — внешняя скрепа заменяется внутренней московской. Плавный переход.'},
+{id:'moscow',name:'Московское царство',dates:'кон. XV – кон. XVII в.',type:'rigid',icon:'❄️',
+skrepy:[
+{label:'Источник легитимности',val:'Самодержавие + сакрализация: «Москва — Третий Рим»',s:4},
+{label:'Экономическая',val:'Поместная система: земля = жалованье за службу',s:3},
+{label:'Силовая / карательная',val:'Опричнина (1565–1572), стрельцы',s:3},
+{label:'Идеологическая / сакральная',val:'Православие как государственная идеология',s:4},
+{label:'Фиксация населения',val:'Крепостное право: от Юрьева дня (1497) к Уложению 1649',s:4},
+{label:'Контроль элиты',val:'Местничество — фиксация иерархии по родословной',s:4},
+{label:'Информационная',val:'Церковная монополия на книжность и нарратив',s:3},
+{label:'Внешняя скрепа',val:'Ослабевает — система строится на внутренних скрепах',s:1}
+],
+transition:'Пресечение династии (1598), Смута (1598–1613) — энтропийный взрыв. Пересборка 1613: Романовы на тех же принципах. Раскол 1650-х раскалывает церковную скрепу.'},
+{id:'empire',name:'Романовская империя',dates:'нач. XVIII – 1917',type:'press',icon:'⚙️',
+skrepy:[
+{label:'Источник легитимности',val:'Самодержавие + имперская идеология европейской державы',s:4},
+{label:'Экономическая',val:'Крепостничество → реформа 1861 → община → Столыпин (не завершено)',s:3},
+{label:'Силовая / карательная',val:'Рекрутская армия, жандармерия, охранка',s:3},
+{label:'Идеологическая / сакральная',val:'Синод (церковь = департамент) + «Православие, самодержавие, народность»',s:3},
+{label:'Фиксация населения',val:'Крепостное право → община → паспортная система',s:4},
+{label:'Контроль элиты',val:'Табель о рангах (1722) — карьера вместо крови',s:3},
+{label:'Информационная',val:'Цензура + контрцензурная пресса, университеты, земства',s:2},
+{label:'Внешняя скрепа',val:'Европейский «концерт держав», внешняя торговля',s:2}
+],
+transition:'Асимметрия 1762 (дворяне свободны, крестьяне нет). Полуреформы XIX в. Индустриализация создаёт пролетариат без скреп. ПМВ — каскадный отказ. Февраль 1917 — коллапс всех скреп.'},
+{id:'ussr',name:'СССР',dates:'1917–1991',type:'rigid',icon:'🔴',
+skrepy:[
+{label:'Источник легитимности',val:'Партия + вождь. Квазирелигиозная легитимность марксизма-ленинизма',s:5},
+{label:'Экономическая',val:'Плановая экономика: Госплан, Госснаб, фондирование',s:5},
+{label:'Силовая / карательная',val:'ЧК → ГПУ → НКВД → КГБ. Превентивный террор',s:5},
+{label:'Идеологическая / сакральная',val:'Марксизм-ленинизм как тотальная квазирелигия',s:5},
+{label:'Фиксация населения',val:'Колхоз без паспортов (до 1974), прописка, закрытые границы',s:5},
+{label:'Контроль элиты',val:'Номенклатура + террор (1937). Горизонтальные связи уничтожены',s:5},
+{label:'Информационная',val:'Тотальная монополия: все СМИ, учебники, цензура',s:5},
+{label:'Внешняя скрепа',val:'Железный занавес — превращение границы в абсолютную стенку',s:5}
+],
+transition:'Ослабление террора после 1953. Идеология выхолащивается. План не справляется со сложностью. Нефтяная анестезия 1970-х. Перестройка — каскадный демонтаж. Август–декабрь 1991 — распад по швам союзных республик.'},
+{id:'rf',name:'Российская Федерация',dates:'1991 – наст. вр.',type:'build',icon:'🔄',
+skrepy:[
+{label:'Источник легитимности',val:'Персоналистская власть + нарратив «стабильности» vs «хаоса 90-х»',s:3},
+{label:'Экономическая',val:'Рентная модель: нефтедоллары → бюджет → перераспределение',s:3},
+{label:'Силовая / карательная',val:'ФСБ как каркас. Восстановление проекции насилия (Чечня-2)',s:3},
+{label:'Идеологическая / сакральная',val:'Консерватизм, «традиционные ценности», антизападничество (формируется)',s:2},
+{label:'Фиксация населения',val:'Слабая: эмиграция возможна, внутренняя мобильность есть',s:1},
+{label:'Контроль элиты',val:'Вертикаль + «Единая Россия» (имитация партийной скрепы)',s:3},
+{label:'Информационная',val:'Контроль ТВ + давление на интернет (VPN, Telegram — щели)',s:3},
+{label:'Внешняя скрепа',val:'Глобальная экономика (сужается после 2014/2022, санкции)',s:2}
+],
+transition:'Генераторы энтропии: рентная зависимость, санкции, демография, эмиграция, отсутствие транзита власти, война. Цикл продолжается — вопрос: есть ли выход?'}
+];
+
+const phases=document.getElementById('phases');
+const detail=document.getElementById('detail');
+let sel=0;
+
+D.forEach((p,i)=>{
+  const d=document.createElement('div');
+  d.className='phase '+p.type+(i===0?' sel':'');
+  d.innerHTML=`<span class="icon">${p.icon}</span>${p.name}<span class="yr">${p.dates}</span>`;
+  d.onclick=()=>{sel=i;render()};
+  phases.appendChild(d);
+});
+
+function render(){
+  document.querySelectorAll('.phase').forEach((p,i)=>p.classList.toggle('sel',i===sel));
+  const p=D[sel];
+  let h=`<div class="period-title">${p.name}</div><div class="period-dates">${p.dates}</div>`;
+
+  // Desktop grid
+  h+=`<div class="grid"><div class="hdr">Тип скрепы</div><div class="hdr">Проявление в этом периоде</div>`;
+  p.skrepy.forEach(s=>{
+    h+=`<div class="row-label">${s.label}</div><div class="cell s${s.s}"><span class="dot"></span>${s.val}</div>`;
+  });
+  h+=`</div>`;
+
+  // Mobile card list
+  h+=`<div class="card-list">`;
+  p.skrepy.forEach(s=>{
+    h+=`<div class="card"><div class="card-label">${s.label}</div><div class="card-val s${s.s}"><span class="dot"></span>${s.val}</div></div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="trans"><div class="trans-label">Фазовый переход / генераторы энтропии</div>${p.transition}</div>`;
+  const prev=sel>0?D[sel-1]:null;
+  const next=sel<D.length-1?D[sel+1]:null;
+  if(prev||next){
+    h+=`<div class="note">`;
+    if(prev)h+=`← ${prev.name} `;
+    if(next)h+=` ${next.name} →`;
+    h+=`</div>`;
+  }
+  detail.innerHTML=h;
+
+  // Scroll selected phase into view on mobile
+  const selEl=document.querySelector('.phase.sel');
+  if(selEl) selEl.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+render();
+</script>

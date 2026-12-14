@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Понятие Энтропии: Интерактивная схема с легендой</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent-blue: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-green: #4ade80;
+      --accent-orange: #fb923c;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 950px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      text-align: center;
+      margin-bottom: 8px;
+      color: var(--accent-blue);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    /* Схема параметров */
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .scheme-grid { grid-template-columns: 1fr; }
+    }
+
+    .param-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .param-box.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+
+    .param-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .param-1 { color: var(--accent-purple); }
+    .param-2 { color: var(--accent-green); }
+
+    .param-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Управление */
+    .controls-panel {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .presets-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #475569;
+    }
+
+    .btn-preset.active {
+      background: var(--accent-blue);
+      color: #0f172a;
+    }
+
+    .slider-group {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      accent-color: var(--accent-blue);
+    }
+
+    /* Монетки */
+    .coins-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 80px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      border: 1px dashed var(--border);
+    }
+
+    .coin {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      user-select: none;
+    }
+
+    .coin.heads {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #fff;
+    }
+
+    .coin.tails {
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      color: #fff;
+    }
+
+    /* Метрики */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .metric-val.entropy { color: var(--accent-purple); }
+    .metric-val.predictability { color: var(--accent-green); }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* График */
+    .chart-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 140px;
+      gap: 8px;
+      padding-top: 20px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 36px;
+      background: linear-gradient(0deg, var(--accent-blue), var(--accent-purple));
+      border-radius: 4px 4px 0 0;
+      transition: height 0.3s ease;
+      min-height: 2px;
+    }
+
+    .bar-val {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-lbl {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    /* Легенда внутри схемы */
+    .legend-section {
+      border-top: 2px dashed var(--border);
+      padding-top: 24px;
+      margin-top: 10px;
+    }
+
+    .legend-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-orange);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .legend-grid { grid-template-columns: 1fr; }
+    }
+
+    .legend-item {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .legend-item-head {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-item-body {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-blue { background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
+    .badge-orange { background: rgba(251, 146, 60, 0.2); color: var(--accent-orange); }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <h1>Интерактивная модель Энтропии</h1>
+    <p class="subtitle">Иллюстрация зависимости энтропии от числа возможностей и распределения вероятностей</p>
+
+    <!-- Схема двух параметров -->
+    <div class="scheme-grid">
+      <div class="param-box active" id="p1-box">
+        <div class="param-title param-1">
+          <span>1. Число возможностей</span>
+        </div>
+        <div class="param-desc">
+          Определяется количеством монет (<span id="p1-val" style="color:var(--text); font-weight:bold;">4</span>).
+          Задаёт спектр доступных вариантов: от 0 до N орлов.
+        </div>
+      </div>
+
+      <div class="param-box active" id="p2-box">
+        <div class="param-title param-2">
+          <span>2. Распределение вероятностей</span>
+        </div>
+        <div class="param-desc">
+          Определяется шансом выпадения ОРЛА (<span id="p2-val" style="color:var(--text); font-weight:bold;">50%</span>).
+          Показывает, насколько вероятен каждый вариант.
+        </div>
+      </div>
+    </div>
+
+    <!-- Управление -->
+    <div class="controls-panel">
+      <div class="presets-row">
+        <button class="btn btn-preset active" id="btn-fair" onclick="setPreset('fair')">
+          ⚖️ Сценарий А: Честные монеты (50%)
+        </button>
+        <button class="btn btn-preset" id="btn-biased" onclick="setPreset('biased')">
+          🎯 Сценарий Б: Утяжелённые монеты (95%)
+        </button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Количество монет (N):</span>
+          <b id="lbl-n">4</b>
+        </div>
+        <input type="range" id="input-n" min="1" max="8" value="4" oninput="updateAll()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Вероятность выпадения «Орла» (P):</span>
+          <b id="lbl-p">50%</b>
+        </div>
+        <input type="range" id="input-p" min="5" max="95" value="50" oninput="updateAll()">
+      </div>
+
+      <div style="text-align: center; margin-top: 12px;">
+        <button class="btn" onclick="flipCoins()" style="background: var(--accent-blue); color:#0f172a;">
+          🎲 Подбросить монеты
+        </button>
+      </div>
+    </div>
+
+    <!-- Визуализация монет -->
+    <div class="coins-area" id="coins-container"></div>
+
+    <!-- Метрики -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Энтропия (H)</div>
+        <div class="metric-val entropy" id="val-entropy">1.00 bit</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);" id="val-entropy-pct">100% от максимума</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar-entropy" style="width: 100%; background: var(--accent-purple);"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Предсказуемость исхода</div>
+        <div class="metric-val predictability" id="val-predict">Низкая</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);" id="val-predict-desc">Высокая непредсказуемость</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar-predict" style="width: 0%; background: var(--accent-green);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- График вероятностей -->
+    <div class="chart-box">
+      <div class="chart-title">Распределение вероятностей выпадения K орлов (Макросостояния)</div>
+      <div class="chart-bars" id="chart-bars"></div>
+    </div>
+
+    <!-- ЛЕГЕНДА-ОБЪЯСНЕНИЕ ВНУТРИ СХЕМЫ -->
+    <div class="legend-section">
+      <div class="legend-title">
+        <span>📖 Объяснение схемы </span>
+      </div>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="legend-item-head">
+            <span class="badge badge-blue">1. Объекты</span> Что движется на экране?
+          </div>
+          <div class="legend-item-body">
+            • <b>Кружки с буквами (О/Р):</b> Это монетки. <span style="color:var(--accent-blue);">О (Орёл)</span> и <span style="color:var(--accent-orange);">Р (Решка)</span>.<br>
+            • Каждый бросок выбирает случайное состояние для каждой монетки с заданной вероятностью.
+          </div>
+        </div>
+
+        <div class="legend-item">
+          <div class="legend-item-head">
+            <span class="badge badge-orange">2. Вычисления</span> Как читать энтропию?
+          </div>
+          <div class="legend-item-body">
+            • <b>Формула Шеннона:</b> Считает неопределённость.<br>
+            • <b>100% Энтропии:</b> Все варианты равновероятны. Полная непредсказуемость.<br>
+            • <b>0% Энтропии:</b> Результат равен 100% заранее (нет неопределенности).
+          </div>
+        </div>
+
+        <div class="legend-item">
+          <div class="legend-item-head">
+            <span class="badge badge-blue">3. График</span> Столбики снизу
+          </div>
+          <div class="legend-item-body">
+            • Показывают шанс получить ровно 0, 1, 2, ... орлов.<br>
+            • <b>Плоский/широкий график:</b> Высокая энтропия.<br>
+            • <b>Узкий пик в одном месте:</b> Низкая энтропия.
+          </div>
+        </div>
+
+        <div class="legend-item">
+          <div class="legend-item-head">
+            <span class="badge badge-orange">4. Главный вывод</span> Что запомнить?
+          </div>
+          <div class="legend-item-body">
+            Энтропия — это не физический мусор или хаос, а <b>мера разброса вероятностей</b>. Чем сильнее вероятности сфокусированы в одном месте, тем энтропия ниже!
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Факториал
+    function fact(n) {
+      if (n <= 1) return 1;
+      return n * fact(n - 1);
+    }
+
+    // Сочетания N по K
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      return fact(n) / (fact(r) * fact(n - r));
+    }
+
+    function updateAll() {
+      const n = parseInt(document.getElementById('input-n').value);
+      const p = parseInt(document.getElementById('input-p').value) / 100;
+
+      document.getElementById('lbl-n').innerText = n;
+      document.getElementById('lbl-p').innerText = Math.round(p * 100) + '%';
+      document.getElementById('p1-val').innerText = n;
+      document.getElementById('p2-val').innerText = Math.round(p * 100) + '%';
+
+      // Вычисление вероятностей
+      let probs = [];
+      let shannonEntropy = 0;
+
+      for (let k = 0; k <= n; k++) {
+        let prob = nCr(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+        probs.push(prob);
+        if (prob > 0) {
+          shannonEntropy -= prob * Math.log2(prob);
+        }
+      }
+
+      let maxEntropy = Math.log2(n + 1); // Максимальная для n+1 состояний при равновероятности
+      let entropyPct = Math.min(100, Math.max(0, (shannonEntropy / maxEntropy) * 100));
+
+      if (isNaN(entropyPct)) entropyPct = 0;
+
+      // Обновление метрик
+      document.getElementById('val-entropy').innerText = shannonEntropy.toFixed(2) + ' bit';
+      document.getElementById('val-entropy-pct').innerText = Math.round(entropyPct) + '% от максимума';
+      document.getElementById('bar-entropy').style.width = entropyPct + '%';
+
+      let predictScore = 100 - entropyPct;
+      document.getElementById('bar-predict').style.width = predictScore + '%';
+
+      if (predictScore > 75) {
+        document.getElementById('val-predict').innerText = 'Очень высокая';
+        document.getElementById('val-predict-desc') .innerText = 'Результат почти гарантирован';
+      } else if (predictScore > 40) {
+        document.getElementById('val-predict').innerText = 'Средняя';
+        document.getElementById('val-predict-desc').innerText = 'Есть умеренный разброс';
+      } else {
+        document.getElementById('val-predict').innerText = 'Низкая';
+        document.getElementById('val-predict-desc').innerText = 'Полная неопределённость';
+      }
+
+      // Построение графика
+      const chartBars = document.getElementById('chart-bars');
+      chartBars.innerHTML = '';
+
+      probs.forEach((prob, idx) => {
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+
+        const val = document.createElement('div');
+        val.className = 'bar-val';
+        val.innerText = (prob * 100).toFixed(0) + '%';
+
+        const bar = document.createElement('div');
+        bar.className = 'bar-fill';
+        bar.style.height = (prob * 100) + '%';
+
+        const lbl = document.createElement('div');
+        lbl.className = 'bar-lbl';
+        lbl.innerText = idx;
+
+        col.appendChild(val);
+        col.appendChild(bar);
+        col.appendChild(lbl);
+        chartBars.appendChild(col);
+      });
+
+      renderCoins(n, p);
+    }
+
+    function renderCoins(n, p) {
+      const container = document.getElementById('coins-container');
+      container.innerHTML = '';
+
+      for (let i = 0; i < n; i++) {
+        const coin = document.createElement('div');
+        let isHeads = Math.random() < p;
+        coin.className = 'coin ' + (isHeads ? 'heads' : 'tails');
+        coin.innerText = isHeads ? 'О' : 'Р';
+        container.appendChild(coin);
+      }
+    }
+
+    function flipCoins() {
+      const n = parseInt(document.getElementById('input-n').value);
+      const p = parseInt(document.getElementById('input-p').value) / 100;
+      renderCoins(n, p);
+    }
+
+    function setPreset(type) {
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+
+      if (type === 'fair') {
+        document.getElementById('btn-fair').classList.add('active');
+        document.getElementById('input-p').value = 50;
+      } else {
+        document.getElementById('btn-biased').classList.add('active');
+        document.getElementById('input-p').value = 95;
+      }
+      updateAll();
+    }
+
+    // Инициализация при загрузке
+    updateAll();
+  </script>
+</body>
+</html>

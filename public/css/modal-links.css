@@ -1,0 +1,73 @@
+/* Стили для модальных ссылок в тексте (как в Википедии) */
+.article-content a[onclick*="openArticleInModal"] {
+  color: #0066cc;
+  text-decoration: none;
+  border-bottom: 1px dotted #0066cc;
+  transition: all 0.2s ease;
+}
+
+.article-content a[onclick*="openArticleInModal"]:hover {
+  color: #003366;
+  border-bottom: 1px solid #003366;
+  background-color: rgba(0, 102, 204, 0.1);
+}
+
+.article-content a[onclick*="openArticleInModal"]:visited {
+  color: #551a8b;
+  border-bottom-color: #551a8b;
+}
+
+/* Стили для модальных ссылок в сайдбаре */
+.modal-link {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.modal-link:hover {
+  background-color: #e9ecef !important;
+  transform: translateY(-1px);
+}
+
+.modal-link .bi-box-arrow-up-right {
+  font-size: 0.8em;
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+.modal-link:hover .bi-box-arrow-up-right {
+  opacity: 1;
+}
+
+/* Стили для модального окна статей */
+#articleModal .modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+#articleModal .modal-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+#articleModal .modal-body .article-content {
+  padding: 0;
+}
+
+/* Анимация загрузки */
+.modal-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+/* Стили для кнопки "Открыть в новой вкладке" */
+#articleModal .btn-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+#articleModal .btn-primary:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}

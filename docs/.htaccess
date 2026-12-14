@@ -1,0 +1,27 @@
+# Запрет прямого доступа к файлам
+Order Deny,Allow
+Deny from all
+
+# Разрешение доступа только через PHP
+<FilesMatch "\.php$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Запрет просмотра директории
+Options -Indexes
+
+# Запрет доступа к скрытым файлам
+<FilesMatch "^\.">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Разрешение доступа только с определенных IP
+<FilesMatch "\.(md|txt)$">
+    Order Deny,Allow
+    Deny from all
+    Allow from 127.0.0.1
+    Allow from ::1
+    Allow from 185.114.245.170
+</FilesMatch>

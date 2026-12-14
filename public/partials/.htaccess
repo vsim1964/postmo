@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Определяем базовый путь автоматически
+RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+RewriteRule ^(.*)$ - [E=BASE:%1]
+
+# Если файл или директория существуют, используем их напрямую
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Перенаправляем все остальные запросы на index.php
+RewriteRule ^(.*)$ %{ENV:BASE}index.php [QSA,L]
