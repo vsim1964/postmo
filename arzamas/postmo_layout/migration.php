@@ -20,6 +20,8 @@ function pm_layout_spec(string $scope,bool $homeCatalog=true): array
     }elseif($scope==='term'){
         array_push($spec,['term_path','page_header',20],['term_title','page_header',30],['term_description','content',10],['term_children','content',20],['term_materials','content',30]);
     }
+    // Since 3.2.8 the main source is itself a block for the remaining page types.
+    if(function_exists('page_main_block_kind')&&($main=page_main_block_kind($scope))!==null){$spec[]=[$main,'content',10];}
     return $spec;
 }
 function pm_layout_item(int $id,string $region,int $weight,bool $title=false): array
@@ -51,7 +53,7 @@ function pm_layout_legacy_issues(array $settings): array
 {
     $issues=[];
     foreach(blocks_list(true) as $b){
-        if(in_array($b['kind'],array_merge(layout_required('material'),layout_required('vocabulary'),layout_required('term')),true)){
+        if(in_array($b['kind'],array_merge(...array_map('layout_required',array_keys(page_registry()))),true)){
             $issues[]='Основной контекстный блок №'.$b['placement_id'].' — '.$b['label'].' уже предусмотрен новой компоновкой. Проверьте его прежние настройки.';
         }
         if($b['page_key']!==''||$b['material_type_id']!==null){
