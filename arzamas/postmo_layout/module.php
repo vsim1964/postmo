@@ -38,6 +38,8 @@ function pm_layout_nav(array $context): void
 }
 function pm_layout_render(array $block,array $context,array $config): void
 {
+    // The legacy shell already supplies these elements. Do not duplicate them.
+    if(!isset($context['layout_mode'])){return;}
     $type=(int)($context['catalog_type_id']??0);
     switch($block['kind']){
         case 'postmo_layout_brand':

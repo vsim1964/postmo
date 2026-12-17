@@ -51,6 +51,9 @@ function pm_layout_legacy_issues(array $settings): array
 {
     $issues=[];
     foreach(blocks_list(true) as $b){
+        if(in_array($b['kind'],array_merge(layout_required('material'),layout_required('vocabulary'),layout_required('term')),true)){
+            $issues[]='Основной контекстный блок №'.$b['placement_id'].' — '.$b['label'].' уже предусмотрен новой компоновкой. Проверьте его прежние настройки.';
+        }
         if($b['page_key']!==''||$b['material_type_id']!==null){
             $issues[]='Условное размещение №'.$b['placement_id'].' — '.$b['label'].' (перенести в индивидуальную компоновку или компоновку типа материала).';
         }
@@ -73,6 +76,7 @@ function pm_layout_build(string $scope,array $settings,array &$library,array $le
     // Keep unconditional enabled placements. Conditional placements require manual review.
     foreach($legacy as $b){
         if(!in_array($b['page_scope'],['all',$scope],true)||$b['page_key']!==''||$b['material_type_id']!==null||!block_context_scope_compatible($b['kind'],$scope)){continue;}
+        if(in_array($b['kind'],layout_required($scope),true)){continue;}
         $region=pm_layout_legacy_region($b['region'],$scope);if($region===null){continue;}
         $items[]=pm_layout_item((int)$b['id'],$region,min(10000,1000+(int)$b['weight']),(bool)$b['show_title']);
     }
@@ -112,7 +116,7 @@ function pm_layout_settings_save(array $post,array $previous): array
             }
         }elseif($action==='publish'){
             if(($post['reviewed']??'')!=='1'){throw new InvalidArgumentException('Подтвердите проверку черновиков и предупреждений.');}
-            if(pm_layout_legacy_issues($settings)&&($post['conditional_reviewed']??'')!=='1'){throw new InvalidArgumentException('Проверьте условные размещения. Подтвердите, что они перенесены или сознательно оставлены вне новой компоновки.');}
+            if(pm_layout_legacy_issues($settings)&&($post['conditional_reviewed']??'')!=='1'){throw new InvalidArgumentException('Проверьте отмеченные прежние размещения. Подтвердите, что нужные настройки перенесены или сознательно оставлены вне новой компоновки.');}
             $library=block_library_list();
             foreach($prepared as $scope=>$flag){
                 if(!isset(page_registry()[$scope])||$flag!==true){continue;}
@@ -145,15 +149,15 @@ function pm_layout_settings_form(array $config): void
 {
     $settings=site_settings();$prepared=is_array($config['prepared']??null)?$config['prepared']:[];
     ?>
-    <p>Этот модуль предназначен только для Postmo. Подготовка создаёт блоки и черновики, не меняя действующие публичные страницы. Уже имеющиеся черновики и публикации сохраняются.</p>
+    <p>Этот модуль предназначен только для Postmo. Подготовка создаёт блоки и черновики, не меняя действующие публичные страницы. Уже имеющиеся черновики и публикации сохраняются. Перенесённые обычные размещения располагаются после стартовых блоков в соответствующих регионах; проверьте порядок и возможные повторы.</p>
     <table><thead><tr><th>Тип страницы</th><th>Состояние</th><th>Конструктор</th></tr></thead><tbody>
     <?php foreach(page_type_labels() as $scope=>$label): ?><tr><td><?= e($label) ?></td><td><?= !empty($settings[layout_key($scope,'active')])?'Опубликована':(!empty($settings[layout_key($scope,'draft')])?'Черновик':'Штатная') ?><?= !empty($prepared[$scope])?' · подготовлен модулем':'' ?></td><td><a href="<?= e(url(layout_target_url($scope))) ?>">Открыть</a></td></tr><?php endforeach; ?>
     </tbody></table>
-    <?php $issues=pm_layout_legacy_issues($settings);if($issues): ?><h3>Условные размещения требуют ручной проверки</h3><ul><?php foreach($issues as $issue): ?><li><?= e($issue) ?></li><?php endforeach; ?></ul><?php endif; ?>
+    <?php $issues=pm_layout_legacy_issues($settings);if($issues): ?><h3>Прежние размещения требуют ручной проверки</h3><ul><?php foreach($issues as $issue): ?><li><?= e($issue) ?></li><?php endforeach; ?></ul><?php endif; ?>
     <p>Индивидуальные компоновки и компоновки типов материалов остаются без изменений. В режиме «Только блоки» заголовок и текст материала, словарь и термин заменены контекстными блоками; остальные страницы сохраняют основной шаблон.</p>
     <label for="migration_action">Действие</label><select id="migration_action" name="migration_action"><option value="prepare">Подготовить недостающие черновики</option><option value="publish">Опубликовать подготовленные компоновки</option><option value="rollback">Вернуть штатные шаблоны для неизменённых публикаций модуля</option></select>
     <label class="checkbox-label"><input type="checkbox" name="reviewed" value="1"> Проверил черновики и готов опубликовать их</label>
-    <?php if($issues): ?><label class="checkbox-label"><input type="checkbox" name="conditional_reviewed" value="1"> Проверил условные размещения и перенёс необходимые настройки вручную</label><?php endif; ?>
+    <?php if($issues): ?><label class="checkbox-label"><input type="checkbox" name="conditional_reviewed" value="1"> Проверил прежние размещения и перенёс необходимые настройки вручную</label><?php endif; ?>
     <p>Возврат не удаляет блоки, черновики, статьи, меню и прежние размещения. Если опубликованная компоновка была затем изменена вручную, возврат её не затрагивает.</p>
     <?php
 }
