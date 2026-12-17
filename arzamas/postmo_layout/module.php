@@ -2,6 +2,7 @@
 declare(strict_types=1);
 if(!defined('CMS_ROOT')){http_response_code(404);exit;}
 require_once __DIR__.'/render.php';
+require_once __DIR__.'/presentations.php';
 require_once __DIR__.'/migration.php';
 
 function pm_layout_types(array $config): array
@@ -32,9 +33,9 @@ function pm_layout_nav(array $context): void
         echo $html.'</nav>';
     }
     if($hasMenu){return;}
-    $labels=['concept'=>'Понятия','school_of_thought'=>'Направления','person'=>'Персоналии','work'=>'Произведения','problem_article'=>'Проблемные статьи','interpretation'=>'Интерпретации','author_article'=>'Статьи Владимира Симиненко'];
+    $labels=['concept'=>'Понятия','school_of_thought'=>'Направления','person'=>'Персоналии','work'=>'Произведения','problem_article'=>'Проблемные статьи','interpretation'=>'Интерпретации','author_article'=>'Статьи Владимира Семиненко'];
     $byName=array_column(content_types(),null,'machine_name');$type=(int)($context['catalog_type_id']??0);
-    ?><nav class="postmo-layout-nav" aria-label="Основное меню"><?php foreach($labels as $name=>$label):if(!isset($byName[$name])){continue;}$id=(int)$byName[$name]['id']; ?><a href="<?= e(page_catalog_url('',$id)) ?>"<?= $type===$id?' aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?><span class="postmo-nav-pending" aria-disabled="true">Книги Владимира Симиненко</span></nav><?php
+    ?><nav class="postmo-layout-nav" aria-label="Основное меню"><?php foreach($labels as $name=>$label):if(!isset($byName[$name])){continue;}$id=(int)$byName[$name]['id']; ?><a href="<?= e(page_catalog_url('',$id)) ?>"<?= $type===$id?' aria-current="page"':'' ?>><?= e($label) ?></a><?php endforeach; ?><span class="postmo-nav-pending" aria-disabled="true">Книги Владимира Семиненко</span></nav><?php
 }
 function pm_layout_render(array $block,array $context,array $config): void
 {
@@ -60,7 +61,7 @@ function pm_layout_render(array $block,array $context,array $config): void
             ?><div class="postmo-alphabet-bar"><nav class="postmo-alphabet" aria-label="Алфавитный указатель"><a href="<?= e(page_catalog_url('',$type)) ?>"<?= $letter===''&&!empty($context['catalog_listing'])?' aria-current="page"':'' ?>>Все</a><?php foreach(page_catalog_letters() as $l): ?><a href="<?= e(page_catalog_url($l,$type)) ?>"<?= $letter===$l?' aria-current="page"':'' ?>><?= e($l==='latin'?'A–Z':($l==='other'?'#':$l)) ?></a><?php endforeach; ?></nav></div><?php break;
         case 'postmo_layout_footer':require __DIR__.'/footer.php';break;
         case 'postmo_layout_byline':
-            if(($context['source']['type']['machine_name']??'')==='author_article'){echo '<p class="postmo-author-byline">Владимир Симиненко</p>';}break;
+            if(($context['source']['type']['machine_name']??'')==='author_article'){echo '<p class="postmo-author-byline">Владимир Семиненко</p>';}break;
     }
 }
 return ['block_types'=>'pm_layout_types','block_render'=>'pm_layout_render','settings_form'=>'pm_layout_settings_form','settings_save'=>'pm_layout_settings_save'];

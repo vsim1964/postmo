@@ -93,7 +93,7 @@ function pm_layout_build(string $scope,array $settings,array &$library,array $le
 }
 function pm_layout_assert_site(): void
 {
-    if(version_compare(CMS_VERSION,'3.2.7','<')||CMS_SCHEMA_VERSION<20){throw new InvalidArgumentException('Требуется Арзамас 3.2.7 или новее.');}
+    if(version_compare(CMS_VERSION,'3.2.8','<')||CMS_SCHEMA_VERSION<20){throw new InvalidArgumentException('Требуется Арзамас 3.2.8 или новее.');}
     $settings=site_settings();
     if(theme_public_state()['key']!=='postmo'||page_catalog_profile($settings,content_types())!=='postmo'){
         throw new InvalidArgumentException('Пакет предназначен для действующего Postmo с темой и профилем энциклопедии. Не применяйте на других сайтах.');
@@ -103,63 +103,85 @@ function pm_layout_assert_site(): void
 function pm_layout_settings_save(array $post,array $previous): array
 {
     pm_layout_assert_site();
-    $action=$post['migration_action']??'';$settings=site_settings();
+    $action=$post['migration_action']??'';$settings=site_settings();$types=content_types();
+    $targets=pm_presentation_targets($types,pm_presentation_glossary_id());
     $prepared=is_array($previous['prepared']??null)?$previous['prepared']:[];
     $published=is_array($previous['published']??null)?$previous['published']:[];
+    $ownedViews=is_array($previous['data_views']??null)?$previous['data_views']:[];
     $pdo=database();$pdo->beginTransaction();
     try{
         if($action==='prepare'){
             $library=block_library_list();$legacy=blocks_list(true);$menus=menu_list();
-            foreach(page_registry() as $scope=>$def){
-                // Never overwrite a user's existing draft or publication.
-                if(!empty($settings[layout_key($scope,'draft')])||!empty($settings[layout_key($scope,'active')])){continue;}
-                $layout=pm_layout_build($scope,$settings,$library,$legacy,$menus);
-                layout_save($pdo,$scope,'draft',$layout);$prepared[$scope]=true;
+            $replace=($post['replace_drafts']??'')==='1';
+            foreach($targets as $key=>$t){
+                $scope=$t['scope'];$level=$t['level'];$id=$t['id'];
+                $dk=layout_key($scope,'draft',$level,$id);$ak=layout_key($scope,'active',$level,$id);
+                if(!$replace&&(!empty($settings[$dk])||!empty($settings[$ak]))){continue;}
+                $layout=pm_presentation_build($t,$settings,$library,$legacy,$menus);
+                layout_save($pdo,$scope,'draft',$layout,$level,$id);
+                $prepared[$key]=true;
             }
+            $ownedViews=pm_presentation_prepare_views($pdo,$types,$ownedViews);
         }elseif($action==='publish'){
-            if(($post['reviewed']??'')!=='1'){throw new InvalidArgumentException('Подтвердите проверку черновиков и предупреждений.');}
-            if(pm_layout_legacy_issues($settings)&&($post['conditional_reviewed']??'')!=='1'){throw new InvalidArgumentException('Проверьте отмеченные прежние размещения. Подтвердите, что нужные настройки перенесены или сознательно оставлены вне новой компоновки.');}
+            if(($post['reviewed']??'')!=='1'){throw new InvalidArgumentException('Подтвердите проверку черновиков.');}
+            if(pm_layout_legacy_issues($settings)&&($post['conditional_reviewed']??'')!=='1'){throw new InvalidArgumentException('Проверьте отмеченные прежние размещения.');}
             $library=block_library_list();
-            foreach($prepared as $scope=>$flag){
-                if(!isset(page_registry()[$scope])||$flag!==true){continue;}
-                $active=$settings[layout_key($scope,'active')]??'';
-                // A separately published or edited layout is owned by its administrator.
-                if($active!==''){continue;}
-                $draft=$settings[layout_key($scope,'draft')]??'';
-                if($draft===''){continue;}
+            foreach($prepared as $key=>$flag){
+                $t=pm_presentation_lookup($targets,(string)$key);if(!$t||$flag!==true){continue;}
+                $scope=$t['scope'];$level=$t['level'];$id=$t['id'];
+                $ak=layout_key($scope,'active',$level,$id);$dk=layout_key($scope,'draft',$level,$id);
+                if(!empty($settings[$ak])){continue;}
+                $draft=$settings[$dk]??'';if($draft===''){continue;}
                 $layout=layout_decode($draft);layout_validate_active($scope,$layout,$library);
-                layout_save($pdo,$scope,'active',$layout);
-                $published[$scope]=hash('sha256',json_encode($layout,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE));
+                layout_save($pdo,$scope,'active',$layout,$level,$id);
+                $published[page_presentation_target($scope,$level,$id)]=pm_presentation_hash($layout);
             }
+        }elseif($action==='publish_views'){
+            if(($post['reviewed']??'')!=='1'){throw new InvalidArgumentException('Проверьте выборки Views и подтвердите публикацию.');}
+            pm_presentation_publish_views($pdo,$ownedViews);
         }elseif($action==='rollback'){
-            foreach($published as $scope=>$hash){
-                if(!isset(page_registry()[$scope])){continue;}
-                $active=$settings[layout_key($scope,'active')]??'';
-                if(is_string($hash)&&$active!==''&&hash_equals($hash,hash('sha256',$active))){
-                    theme_setting_set($pdo,layout_key($scope,'active'),'');
-                }
+            foreach($published as $key=>$hash){
+                $target=pm_presentation_lookup($targets,(string)$key)??page_presentation_parse_target((string)$key);
+                if(!$target||!is_string($hash)){continue;}
+                $ak=layout_key($target['scope'],'active',$target['level'],$target['id']);
+                $active=$settings[$ak]??'';
+                if($active!==''&&hash_equals($hash,hash('sha256',$active))){theme_setting_set($pdo,$ak,'');}
             }
             $published=[];
         }else{throw new InvalidArgumentException('Выберите действие перехода.');}
-        // Persist module bookkeeping in the same transaction as the layout changes.
-        $config=['prepared'=>$prepared,'published'=>$published];
+        $config=['prepared'=>$prepared,'published'=>$published,'data_views'=>$ownedViews];
         extension_save('postmo_layout',true,$config);
         $pdo->commit();return $config;
     }catch(Throwable $e){if($pdo->inTransaction()){$pdo->rollBack();}throw $e;}
 }
 function pm_layout_settings_form(array $config): void
 {
+    if(version_compare(CMS_VERSION,'3.2.8','<')){echo '<p>Обновите Арзамас до 3.2.8.</p>';return;}
     $settings=site_settings();$prepared=is_array($config['prepared']??null)?$config['prepared']:[];
+    $types=content_types();$targets=pm_presentation_targets($types,pm_presentation_glossary_id());
+    $views=array_column(views_list(),null,'machine_name');
     ?>
-    <p>Этот модуль предназначен только для Postmo. Подготовка создаёт блоки и черновики, не меняя действующие публичные страницы. Уже имеющиеся черновики и публикации сохраняются. Перенесённые обычные размещения располагаются после стартовых блоков в соответствующих регионах; проверьте порядок и возможные повторы.</p>
-    <table><thead><tr><th>Тип страницы</th><th>Состояние</th><th>Конструктор</th></tr></thead><tbody>
-    <?php foreach(page_type_labels() as $scope=>$label): ?><tr><td><?= e($label) ?></td><td><?= !empty($settings[layout_key($scope,'active')])?'Опубликована':(!empty($settings[layout_key($scope,'draft')])?'Черновик':'Штатная') ?><?= !empty($prepared[$scope])?' · подготовлен модулем':'' ?></td><td><a href="<?= e(url(layout_target_url($scope))) ?>">Открыть</a></td></tr><?php endforeach; ?>
+    <h3>Представления страниц Postmo</h3>
+    <p>Подготовка создаёт десять общих компоновок, представления типов материалов и разделов, индивидуальный словник (если опубликован). Публичные настройки при подготовке не меняются. <a href="<?= e(url('admin/page-presentations.php')) ?>">Все представления страниц в CMS</a>.</p>
+    <table><thead><tr><th>Представление</th><th>Уровень</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>
+    <?php foreach($targets as $key=>$t):$scope=$t['scope'];$level=$t['level'];$id=$t['id']; ?><tr>
+    <td><?= e($t['label']) ?></td><td><?= e(layout_level_label($level)) ?></td><td><?= e(page_presentation_status($settings,$scope,$level,$id)) ?><?= !empty($prepared[$key])||($level==='scope'&&!empty($prepared[$scope]))?' · Postmo':'' ?></td>
+    <td><a href="<?= e(url(page_presentation_url($scope,$level,$id))) ?>">Представление</a> · <a href="<?= e(url(layout_target_url($scope,$level,$id))) ?>">Компоновка</a></td></tr><?php endforeach; ?>
     </tbody></table>
-    <?php $issues=pm_layout_legacy_issues($settings);if($issues): ?><h3>Прежние размещения требуют ручной проверки</h3><ul><?php foreach($issues as $issue): ?><li><?= e($issue) ?></li><?php endforeach; ?></ul><?php endif; ?>
-    <p>Индивидуальные компоновки и компоновки типов материалов остаются без изменений. В режиме «Только блоки» заголовок и текст материала, словарь и термин заменены контекстными блоками; остальные страницы сохраняют основной шаблон.</p>
-    <label for="migration_action">Действие</label><select id="migration_action" name="migration_action"><option value="prepare">Подготовить недостающие черновики</option><option value="publish">Опубликовать подготовленные компоновки</option><option value="rollback">Вернуть штатные шаблоны для неизменённых публикаций модуля</option></select>
-    <label class="checkbox-label"><input type="checkbox" name="reviewed" value="1"> Проверил черновики и готов опубликовать их</label>
-    <?php if($issues): ?><label class="checkbox-label"><input type="checkbox" name="conditional_reviewed" value="1"> Проверил прежние размещения и перенёс необходимые настройки вручную</label><?php endif; ?>
-    <p>Возврат не удаляет блоки, черновики, статьи, меню и прежние размещения. Если опубликованная компоновка была затем изменена вручную, возврат её не затрагивает.</p>
+    <h3>Представления данных (Views)</h3>
+    <p>Выборки создаются отключёнными. Их можно настроить и просмотреть в стандартном редакторе Views. Существующие выборки не меняются. Новая и популярная статьи в боковой колонке по-прежнему используют специальные блоки Postmo: штатный Views пока не сортирует по времени создания или числу просмотров.</p>
+    <table><thead><tr><th>Выборка</th><th>Системное имя</th><th>Состояние</th><th>Действие</th></tr></thead><tbody>
+    <?php foreach(pm_presentation_view_specs($types) as $key=>$spec):$v=$views[$key]??null; ?><tr><td><?= e($spec['label']) ?></td><td><code><?= e($key) ?></code></td><td><?= !$v?'Не создана':($v['enabled']?'Опубликована':'Отключена') ?></td><td><?php if($v): ?><a href="<?= e(url('admin/view-edit.php?id='.$v['id'])) ?>">Настроить</a> · <a href="<?= e(url('admin/view-preview.php?id='.$v['id'])) ?>">Предпросмотр</a><?php endif; ?></td></tr><?php endforeach; ?>
+    </tbody></table>
+    <?php $issues=pm_layout_legacy_issues($settings);if($issues): ?><h3>Прежние размещения требуют проверки</h3><ul><?php foreach($issues as $issue): ?><li><?= e($issue) ?></li><?php endforeach; ?></ul><?php endif; ?>
+    <label for="migration_action">Действие</label><select id="migration_action" name="migration_action">
+    <option value="prepare">Подготовить представления Postmo и выборки Views</option>
+    <option value="publish">Опубликовать подготовленные компоновки без собственной публикации</option>
+    <option value="publish_views">Опубликовать созданные модулем неизменённые выборки Views</option>
+    <option value="rollback">Вернуть наследование или штатные шаблоны для неизменённых публикаций модуля</option></select>
+    <label class="checkbox-label"><input type="checkbox" name="replace_drafts" value="1"> Заменить существующие черновики перечисленных представлений на конфигурацию Postmo (не меняет опубликованные компоновки)</label>
+    <label class="checkbox-label"><input type="checkbox" name="reviewed" value="1"> Проверил черновики или выборки и готов опубликовать их</label>
+    <?php if($issues): ?><label class="checkbox-label"><input type="checkbox" name="conditional_reviewed" value="1"> Проверил прежние размещения и перенёс недостающие настройки вручную</label><?php endif; ?>
+    <p>Если уже есть собственная публикация, новый черновик можно опубликовать только отдельно в конструкторе. Пакетный возврат не меняет выборки Views и не удаляет блоки, статьи, меню и черновики.</p>
     <?php
 }
