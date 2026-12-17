@@ -94,7 +94,7 @@ function pm_presentation_view_specs(array $types): array
         $out['postmo_recent_date']=['label'=>'Postmo — Материалы по дате','description'=>'Материалы энциклопедии по убыванию даты материала (не даты публикации).','types'=>$core,'sort'=>'date','direction'=>'desc','columns'=>['title','type','date'],'page_size'=>20];
     }
     foreach($types as $type){
-        $name=$type['machine_name'];$key='postmo_type_'.(int)$type['id'];
+        $key='postmo_type_'.(int)$type['id'];
         // ID is stable; no collision from long or renamed machine names.
         $out[$key]=['label'=>'Postmo — '.$type['label'],'description'=>'Алфавитная выборка материалов типа «'.$type['label'].'».','types'=>[(int)$type['id']],'sort'=>'title','direction'=>'asc','columns'=>['title'],'page_size'=>100];
     }

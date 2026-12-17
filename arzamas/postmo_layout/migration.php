@@ -69,28 +69,6 @@ function pm_layout_legacy_issues(array $settings): array
     foreach(menu_list() as $m){if($m['enabled']&&str_starts_with($m['region'],'material_')&&!pm_layout_home_catalog($settings)){$issues[]='Меню «'.$m['label'].'» во внутреннем регионе главной требует проверки.';}}
     return array_values(array_unique($issues));
 }
-function pm_layout_build(string $scope,array $settings,array &$library,array $legacy,array $menus): array
-{
-    $items=[];
-    foreach(pm_layout_spec($scope,pm_layout_home_catalog($settings)) as [$kind,$region,$weight]){
-        $items[]=pm_layout_item(pm_layout_library_block($library,$kind),$region,$weight);
-    }
-    // Keep unconditional enabled placements. Conditional placements require manual review.
-    foreach($legacy as $b){
-        if(!in_array($b['page_scope'],['all',$scope],true)||$b['page_key']!==''||$b['material_type_id']!==null||!block_context_scope_compatible($b['kind'],$scope)){continue;}
-        if(in_array($b['kind'],layout_required($scope),true)){continue;}
-        $region=pm_layout_legacy_region($b['region'],$scope);if($region===null){continue;}
-        $items[]=pm_layout_item((int)$b['id'],$region,min(10000,1000+(int)$b['weight']),(bool)$b['show_title']);
-    }
-    foreach($menus as $m){
-        if(!$m['enabled']||$m['region']==='navigation'){continue;}
-        $region=pm_layout_legacy_region($m['region'],$scope);if($region===null){continue;}
-        $items[]=pm_layout_item(pm_layout_library_block($library,'menu',(string)$m['id']),$region,min(10000,2000+(int)$m['weight']),(bool)$m['show_title']);
-    }
-    if(count($items)>100){throw new InvalidArgumentException('Слишком много размещений для «'.page_type_labels()[$scope].'». Настройте вручную.');}
-    $layout=['mode'=>isset(layout_modes($scope)['blocks'])?'blocks':'native','items'=>$items];
-    layout_validate_active($scope,$layout,$library);return $layout;
-}
 function pm_layout_assert_site(): void
 {
     if(version_compare(CMS_VERSION,'3.2.8','<')||CMS_SCHEMA_VERSION<20){throw new InvalidArgumentException('Требуется Арзамас 3.2.8 или новее.');}
